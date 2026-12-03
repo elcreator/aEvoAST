@@ -22,7 +22,7 @@ It indexes Evolution CMS itself, the extras you installed, and your own snippets
 
 ## See it in action
 
-[![Search in plain English and read the results](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/05-search-and-read-results.webp)](https://github.com/elcreator/videoassets/blob/main/aEvoAST/05-search-and-read-results.mp4)
+[![Search in plain English and read the results](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/05-search-and-read-results.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/05-search-and-read-results.mp4)
 
 More: [all 18 demo clips](https://github.com/elcreator/videoassets/blob/main/aEvoAST/README.md)
 
@@ -76,9 +76,9 @@ php artisan ast:search "send an email"
 
 That's it. Add `--top=20` for more results, `--layer=local` to look only at your own code.
 
-[![Parse the project into a keyword-only index](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/02-parse-keyword-only.webp)](https://github.com/elcreator/videoassets/blob/main/aEvoAST/02-parse-keyword-only.mp4)
+[![Parse the project into a keyword-only index](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/02-parse-keyword-only.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/02-parse-keyword-only.mp4)
 
-[![Merge everything into one project index](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/04-merge.webp)](https://github.com/elcreator/videoassets/blob/main/aEvoAST/04-merge.mp4)
+[![Merge everything into one project index](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/04-merge.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/04-merge.mp4)
 
 ## Reading the results
 
@@ -95,9 +95,9 @@ That's it. Add `--top=20` for more results, `--layer=local` to look only at your
 
 **Results are suggestions, not answers.** The best match is sometimes #3, and sometimes a question simply isn't in the index. Skim the first few, then open the file. Try rephrasing with the words the method would use: "delete cache" and "clear the cache" can rank differently.
 
-[![Limit results with --top and --layer](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/06-search-top-and-layer.webp)](https://github.com/elcreator/videoassets/blob/main/aEvoAST/06-search-top-and-layer.mp4)
+[![Limit results with --top and --layer](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/06-search-top-and-layer.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/06-search-top-and-layer.mp4)
 
-[![Search one source with --source](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/07-search-source.webp)](https://github.com/elcreator/videoassets/blob/main/aEvoAST/07-search-source.mp4)
+[![Search one source with --source](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/07-search-source.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/07-search-source.mp4)
 
 ## Add the documentation
 
@@ -131,11 +131,11 @@ Search results then come as two lists, **Code** and **Documentation**, so a page
 - If you read Russian or Ukrainian, index those folders too, with their own entries in `docs_paths`.
 - English questions find Russian pages thanks to the multilingual default model (`bge-m3`). With the English-only `nomic-embed-text` they mostly don't: it found the right page in the top 5 for 4 of 20 test questions, `bge-m3` for 15. Keyword search can't bridge languages at all (it still matches identifiers and code such as `clearCache`).
 
-[![Add the documentation layer](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/09-docs-layer.webp)](https://github.com/elcreator/videoassets/blob/main/aEvoAST/09-docs-layer.mp4)
+[![Add the documentation layer](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/09-docs-layer.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/09-docs-layer.mp4)
 
-[![Configure the docs once with docs_paths](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/10-docs-config.webp)](https://github.com/elcreator/videoassets/blob/main/aEvoAST/10-docs-config.mp4)
+[![Configure the docs once with docs_paths](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/10-docs-config.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/10-docs-config.mp4)
 
-[![Filter documentation by language with --lang](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/11-search-lang.webp)](https://github.com/elcreator/videoassets/blob/main/aEvoAST/11-search-lang.mp4)
+[![Filter documentation by language with --lang](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/11-search-lang.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/11-search-lang.mp4)
 
 ## Keep it up to date
 
@@ -147,7 +147,7 @@ Search results then come as two lists, **Code** and **Documentation**, so a page
 | Switched embedding model | `php artisan ast:parse --force` then `ast:merge` |
 | Not sure what state things are in | `php artisan ast:status` |
 
-[![Re-index only your own code](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/03-parse-local-layer.webp)](https://github.com/elcreator/videoassets/blob/main/aEvoAST/03-parse-local-layer.mp4)
+[![Re-index only your own code](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/03-parse-local-layer.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/03-parse-local-layer.mp4)
 
 ## Download instead of building
 
@@ -171,9 +171,9 @@ What you need to know:
 
 If you see `There is no published index for index-<version>`, nobody has published one for your exact version yet; the message lists the ones that exist.
 
-[![ast:pull when there is no index for your version](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/14-pull-no-index.webp)](https://github.com/elcreator/videoassets/blob/main/aEvoAST/14-pull-no-index.mp4)
+[![ast:pull when there is no index for your version](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/14-pull-no-index.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/14-pull-no-index.mp4)
 
-[![ast:pull a neighbouring release](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/15-pull-tag-and-merge.webp)](https://github.com/elcreator/videoassets/blob/main/aEvoAST/15-pull-tag-and-merge.mp4)
+[![ast:pull a neighbouring release](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/15-pull-tag-and-merge.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/15-pull-tag-and-merge.mp4)
 
 ## Using it with an AI assistant
 
@@ -200,7 +200,7 @@ Use only signatures that appear in the results. Documentation hits explain usage
 
 Your own code overriding core? The index keeps both: the winner is shown, the overridden version is hidden unless you pass `--include-overridden`. See [Layers](#layers).
 
-[![Use it with an AI assistant](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/13-symbols-for-ai.webp)](https://github.com/elcreator/videoassets/blob/main/aEvoAST/13-symbols-for-ai.mp4)
+[![Use it with an AI assistant](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/13-symbols-for-ai.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/13-symbols-for-ai.mp4)
 
 ## No Ollama: keyword search only
 
@@ -221,7 +221,7 @@ Keyword search splits names into words (`clearCache` becomes "clear cache") and 
 
 It misses questions that share no words with the method or its description, which the AI model can still catch. If you add Ollama later, run `ast:parse` again: the keyword-only cache is replaced.
 
-[![Search modes without Ollama](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/16-search-modes.webp)](https://github.com/elcreator/videoassets/blob/main/aEvoAST/16-search-modes.mp4)
+[![Search modes without Ollama](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/16-search-modes.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/16-search-modes.mp4)
 
 ## Common problems
 
@@ -238,9 +238,9 @@ It misses questions that share no words with the method or its description, whic
 | Results look unrelated | Rephrase using the words a method would use. Check `ast:status` that the source you expect is listed. |
 | Out of memory on a large project | Give PHP more: `php -d memory_limit=1G artisan ast:parse`. Or skip extras you don't need (`extra_vendors`) / parse one source at a time with `--source=`. |
 
-[![Common messages before anything is indexed](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/17-errors-before-index.webp)](https://github.com/elcreator/videoassets/blob/main/aEvoAST/17-errors-before-index.mp4)
+[![Common messages before anything is indexed](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/17-errors-before-index.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/17-errors-before-index.mp4)
 
-[![Common messages about the index itself](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/18-errors-index.webp)](https://github.com/elcreator/videoassets/blob/main/aEvoAST/18-errors-index.mp4)
+[![Common messages about the index itself](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/18-errors-index.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/18-errors-index.mp4)
 
 ## Privacy
 
@@ -301,7 +301,7 @@ What to take from it: the model matters most; on top of a good model, keywords a
 
 When the same class or method exists in several layers, the **highest layer wins**; lower versions are kept and marked `overridden`, so you (and an assistant) can see what you changed.
 
-[![See what you override with --include-overridden](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/08-overrides.webp)](https://github.com/elcreator/videoassets/blob/main/aEvoAST/08-overrides.mp4)
+[![See what you override with --include-overridden](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/08-overrides.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/08-overrides.mp4)
 
 ### Output files
 
@@ -322,7 +322,7 @@ core/.ast/                                   # merged project index
 
 Want to look inside? Build with `--format=json` (one chunk per line, readable) or read the symbol maps, which are always JSON. Set `AST_OUTPUT_FORMAT` to change the default.
 
-[![Look inside with --format=json](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/12-format-json.webp)](https://github.com/elcreator/videoassets/blob/main/aEvoAST/12-format-json.mp4)
+[![Look inside with --format=json](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/12-format-json.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/12-format-json.mp4)
 
 ### Configuration
 
@@ -389,7 +389,7 @@ composer test
 
 ## Demo clips
 
-- [Status before anything is indexed](https://github.com/elcreator/videoassets/blob/main/aEvoAST/01-status.mp4)
+- [Status before anything is indexed](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/01-status.mp4)
 
 ## License
 
