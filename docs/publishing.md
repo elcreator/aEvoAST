@@ -1,0 +1,7 @@
+# Publishing an index (maintainers)
+
+The indexes `ast:pull` downloads are GitHub releases tagged `index-<Evolution CMS version>`, each holding a `manifest.json` (every file with its size and SHA-256, the model and the chunk version) and, per source, a symbol map and a binary index.
+
+- **By workflow.** `.github/workflows/publish-index.yml` builds and publishes one: daily (it does nothing unless Evolution CMS has a release without an index), by hand (Actions > Publish index > Run workflow, with an optional version and documentation languages), and on a `repository_dispatch` of type `evolution-release`, which the Evolution CMS release workflow can send: `gh api repos/elcreator/aEvoAST/dispatches -f event_type=evolution-release -f "client_payload[ref]=$TAG"` (with a token allowed to write to this repository). It installs Ollama and `bge-m3` on the runner and embeds on a CPU, so allow it a few hours. **The workflow has not run yet**: the first manual run is its test, and until a release exists, `ast:pull` answers "no published index".
+- **By hand.** With Ollama and the model on your machine: `php bin/build-release.php --evolution=/path/to/evolution --docs=/path/to/docs --langs=en --out=dist`, then attach everything in `dist/` to a release called `index-<version>`. The script prints the tag.
+- The manifest is checked by `ast:pull` before any file is downloaded; bump `IndexMeta::CHUNK_VERSION` whenever the text or metadata of a chunk changes, so users don't pull indexes that no longer match what `ast:parse` would build.
