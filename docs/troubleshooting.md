@@ -12,3 +12,9 @@
 | `GitHub refused the request ... rate limit` | Set `AST_PULL_TOKEN` to a GitHub token (no scopes needed), or wait. |
 | Results look unrelated | Rephrase using the words a method would use. Check `ast:status` that the source you expect is listed. |
 | Out of memory on a large project | Give PHP more: `php -d memory_limit=1G artisan ast:parse`. Or skip extras you don't need (`extra_vendors`) / parse one source at a time with `--source=`. |
+
+## See it in action
+
+[![Common messages before anything is indexed](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/17-errors-before-index.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/17-errors-before-index.mp4)
+
+[![Common messages about the index itself](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/18-errors-index.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/18-errors-index.mp4)

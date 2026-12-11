@@ -2,6 +2,10 @@
 
 20 questions about Evo's own API ("clear the cache", "fire a plugin event", ...), each with the method or documentation page that answers it (`eval/queries.json`, `eval/run.php`). Evolution CMS 3.5.9 core and the docs repository at commit `83d4310`.
 
+## See it in action
+
+[![Search modes without Ollama](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/16-search-modes.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/16-search-modes.mp4)
+
 | Code (2,709 methods) | right method in top 5 | in top 10 | mean reciprocal rank |
 |---|---|---|---|
 | keywords only | 9 | 13 | 0.37 |
