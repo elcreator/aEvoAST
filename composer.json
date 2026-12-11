@@ -1,6 +1,6 @@
 {
     "name": "elcreator/aevoast",
-    "description": "AST symbol maps and embeddings generator for Evolution CMS — parse core, extras, and custom code into merged, searchable indexes",
+    "description": "aEvoAST helps Evolution CMS developers and their AI assistants find the real methods and documentation pages that answer a plain-English question by hybrid keyword and vector search over an index of core, extras and your own code.",
     "type": "evolution-cms-package",
     "license": "MIT",
     "homepage": "https://github.com/elcreator/aEvoAST",
