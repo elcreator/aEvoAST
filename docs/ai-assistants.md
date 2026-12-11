@@ -2,6 +2,10 @@
 
 aEvoAST is not an AI and sends nothing anywhere. It is the *lookup* that makes an assistant's answers correct. Three ways to use it, easiest first.
 
+## See it in action
+
+[![Use it with an AI assistant](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/13-symbols-for-ai.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/13-symbols-for-ai.mp4)
+
 **1. Copy-paste.** Search, then paste the relevant lines into your question:
 
 ```bash

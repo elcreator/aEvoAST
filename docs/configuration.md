@@ -2,6 +2,10 @@
 
 Publish and edit `config/aevoast.php`:
 
+## See it in action
+
+[![Configure the docs once with docs_paths](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/10-docs-config.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/10-docs-config.mp4)
+
 ```bash
 php artisan vendor:publish --provider="Elcreator\aEvoAST\aEvoASTServiceProvider"
 ```

@@ -2,6 +2,12 @@
 
 Building the index of Evolution CMS means embedding a few thousand methods and, with the docs, a few thousand more sections: minutes of work on a fast machine with Ollama, which not everyone has. The same index is published once per Evolution CMS release as a GitHub release (`index-3.5.9`), and `ast:pull` fetches it:
 
+## See it in action
+
+[![ast:pull when there is no index for your version](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/14-pull-no-index.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/14-pull-no-index.mp4)
+
+[![ast:pull a neighbouring release (--tag, --merge)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/15-pull-tag-and-merge.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/15-pull-tag-and-merge.mp4)
+
 ```bash
 php artisan ast:pull                    # the index for your Evolution CMS version, plus the English docs
 php artisan ast:pull --docs=en,ru       # more documentation languages

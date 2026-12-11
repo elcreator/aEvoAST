@@ -1,5 +1,11 @@
 # Searching
 
+## See it in action
+
+[![Search in plain English and read the results](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/05-search-and-read-results.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/05-search-and-read-results.mp4)
+
+[![Limit results with --top and --layer](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/06-search-top-and-layer.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/06-search-top-and-layer.mp4)
+
 ## Reading the results
 
 ```
