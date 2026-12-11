@@ -1,6 +1,6 @@
 # elcreator/aEvoAST
 
-**Ask your Evolution CMS project a question in plain English and get the real methods and documentation pages that answer it.**
+**aEvoAST helps Evolution CMS developers and their AI assistants find the real methods and documentation pages that answer a plain-English question by hybrid keyword and vector search over an index of core, extras and your own code.**
 
 ```bash
 php artisan ast:search "check if the manager user has a permission"
