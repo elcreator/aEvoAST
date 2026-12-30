@@ -35,7 +35,29 @@ final class Manifest
     /** The name a source's files are cached under (same rule as ast:parse). */
     public static function cacheKey(string $name, ?string $version): string
     {
-        return str_replace(['/', '\\'], '_', $name) . ($version ? '_' . $version : '');
+        return str_replace(['/', '\\'], '_', $name . ($version ? '_' . $version : ''));
+    }
+
+    /**
+     * Cached files of the same source in another version: from before an update, or pulled for a
+     * neighbouring release. ast:merge takes every cached file, so they would answer instead of
+     * what is installed.
+     *
+     * @return string[]
+     */
+    public static function otherVersions(string $cachePath, string $name, ?string $version): array
+    {
+        if (!$version) {
+            return [];
+        }
+        $prefix = self::cacheKey($name, null) . '_';
+
+        return array_values(array_filter(
+            glob("{$cachePath}/{$prefix}*") ?: [],
+            fn($file) => !str_starts_with(basename($file), self::cacheKey($name, $version) . '.')
+                // A longer package name ("shop_extra") is no version.
+                && preg_match('/^(v?\d|dev-)/', substr(basename($file), strlen($prefix))) === 1,
+        ));
     }
 
     /**

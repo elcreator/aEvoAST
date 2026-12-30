@@ -5,6 +5,7 @@ namespace Elcreator\aEvoAST\Commands;
 use Illuminate\Console\Command;
 use Elcreator\aEvoAST\Parsers\SourceDiscovery;
 use Elcreator\aEvoAST\Embeddings\Embedder;
+use Elcreator\aEvoAST\Pull\Manifest;
 use Elcreator\aEvoAST\Storage\IndexMeta;
 
 class AstStatusCommand extends Command
@@ -35,9 +36,7 @@ class AstStatusCommand extends Command
         } else {
             $rows = [];
             foreach ($sources as $s) {
-                $safeName = str_replace(['/', '\\'], '_', $s['name']);
-                $versionSuffix = $s['version'] ? '_' . $s['version'] : '';
-                $cacheKey = "{$safeName}{$versionSuffix}";
+                $cacheKey = Manifest::cacheKey($s['name'], $s['version']);
 
                 $hasSym = file_exists("{$cachePath}/{$cacheKey}.symbols.{$symbolFormat}");
                 $hasEmb = file_exists("{$cachePath}/{$cacheKey}.embeddings.{$format}");

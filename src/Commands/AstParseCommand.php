@@ -11,6 +11,7 @@ use Elcreator\aEvoAST\Parsers\SourceIndexer;
 use Elcreator\aEvoAST\Embeddings\ChunkEmbedder;
 use Elcreator\aEvoAST\Embeddings\Embedder;
 use Elcreator\aEvoAST\Embeddings\EmbedderFactory;
+use Elcreator\aEvoAST\Pull\Manifest;
 use Elcreator\aEvoAST\Storage\FileWriter;
 use Elcreator\aEvoAST\Storage\IndexMeta;
 
@@ -89,17 +90,16 @@ class AstParseCommand extends Command
         $totalChunks = 0;
 
         foreach ($sources as $source) {
-            $safeName = str_replace(['/', '\\'], '_', $source['name']);
-            $versionSuffix = $source['version'] ? '_' . $source['version'] : '';
-            $cacheKey = "{$safeName}{$versionSuffix}";
+            $cacheKey = Manifest::cacheKey($source['name'], $source['version']);
 
             $symbolsFile = "{$cachePath}/{$cacheKey}.symbols.{$symbolFormat}";
             $embeddingsFile = "{$cachePath}/{$cacheKey}.embeddings.{$format}";
 
             // Remote embedders do not see the local layer (your own code) unless allowed.
-            $sourceEmbeds = !$noEmbeddings && ($source['layer'] !== 'local' || $mayEmbedLocal);
+            $isOwn = $source['layer'] === 'local' || ($source['own'] ?? false);
+            $sourceEmbeds = !$noEmbeddings && (!$isOwn || $mayEmbedLocal);
             if (!$noEmbeddings && !$sourceEmbeds) {
-                $this->warn("  {$source['name']}: local code is not sent to a remote embedder (aevoast.allow_remote_local); keyword index only.");
+                $this->warn("  {$source['name']}: your own files are not sent to a remote embedder (aevoast.allow_remote_local); keyword index only.");
             }
 
             // Check cache; cached embeddings count only when this model made them.
@@ -116,6 +116,7 @@ class AstParseCommand extends Command
 
                 if ($fresh) {
                     $this->line("  <comment>cached</comment>  {$source['name']} → {$embeddingsFile}");
+                    $this->forgetOtherVersions($cachePath, $source);
                     continue;
                 }
                 if ($hasVectors) {
@@ -176,6 +177,7 @@ class AstParseCommand extends Command
             $writer->writeEmbeddings($embeddingsFile, $chunks, $format, $meta);
             IndexMeta::write($embeddingsFile, $meta);
             $this->info("  ✓ " . ($sourceEmbeds ? 'Embeddings' : 'Chunks (keyword only)') . " → {$embeddingsFile}");
+            $this->forgetOtherVersions($cachePath, $source);
         }
 
         $this->newLine();
@@ -183,5 +185,12 @@ class AstParseCommand extends Command
             ($totalChunks ? ", {$totalChunks} chunks embedded" : '') . '.');
 
         return 0;
+    }
+
+    private function forgetOtherVersions(string $cachePath, array $source): void
+    {
+        foreach (Manifest::otherVersions($cachePath, $source['name'], $source['version']) as $file) {
+            unlink($file);
+        }
     }
 }

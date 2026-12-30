@@ -20,7 +20,7 @@ php artisan ast:search "get template variable values of a document" --top=5
 ## Evolution CMS API
 Before using any Evolution CMS method, class or event, look it up instead of guessing:
 `cd core && php artisan ast:search "<what you need, in plain English>"`
-Use only signatures that appear in the results. Documentation hits explain usage.
+Use only signatures that appear in the results. Documentation hits explain usage; where they disagree with the code, the code is right. "Old documentation" is out of date: only a hint.
 ```
 
 **3. Give it the whole map.** `core/.ast/merged.symbols.json` lists every class and method (signatures only, no bodies). It is small enough to attach to a chat or to put in an assistant's context as a reference.

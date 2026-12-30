@@ -24,7 +24,7 @@ class SourceDiscovery
      * Discover all parseable sources in the current Evolution CMS project.
      *
      * @param  string $basePath  Project root (where composer.json lives)
-     * @return array<int, array{path: string, layer: string, name: string, version: string|null}>
+     * @return array<int, array{path: string, layer: string, name: string, version: string|null, lang?: string, own?: bool}>
      */
     public function discover(string $basePath): array
     {
@@ -92,6 +92,11 @@ class SourceDiscovery
                 'name'    => 'local/' . basename($rel),
                 'version' => null,
             ];
+        }
+
+        // Layer 'docs': what installed packages document, dDocs and its pages about the CMS included.
+        if ($this->cfg('auto_docs', true)) {
+            array_push($sources, ...PackageDocs::discover($this->vendorPath($basePath), (array) $this->cfg('docs_langs', ['en'])));
         }
 
         // Layer 'docs': documentation to search next to the code (a checkout of evo-docs, say).

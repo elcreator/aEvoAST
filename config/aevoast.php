@@ -114,13 +114,22 @@ return [
     | Documentation
     |--------------------------------------------------------------------------
     |
-    | Markdown documentation indexed next to the code, so "how do I ..." questions
+    | 'auto_docs' indexes the docs/ folders of installed Evolution CMS packages: the pages that
+    | dDocs shows under Help in Evolution CMS 3.6. 'docs_langs' are the languages to take (en, uk,
+    | ru, pl, de, fr); English answers questions in other languages too, and each one more is as
+    | much again to embed.
+    |
+    | 'docs_paths' adds folders of your own: markdown indexed next to the code, so "how do I ..." questions
     | find the page as well as the method. Paths are absolute or relative to the site
     | root. One language per entry; the docs repository keeps en/, ru/ and ua/ apart.
     |
     |   ['name' => 'evo-docs', 'path' => '/path/to/evo-docs/en', 'lang' => 'en'],
     |
     */
+
+    'auto_docs' => true,
+
+    'docs_langs' => ['en'],
 
     'docs_paths' => [],
 

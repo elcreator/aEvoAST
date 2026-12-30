@@ -4,6 +4,7 @@ namespace Elcreator\aEvoAST\Commands;
 
 use Illuminate\Console\Command;
 use Elcreator\aEvoAST\Embeddings\Embedder;
+use Elcreator\aEvoAST\Parsers\PackageDocs;
 use Elcreator\aEvoAST\Parsers\SourceDiscovery;
 use Elcreator\aEvoAST\Pull\Manifest;
 use Elcreator\aEvoAST\Pull\Puller;
@@ -14,7 +15,7 @@ class AstPullCommand extends Command
 {
     protected $signature = 'ast:pull
         {--tag= : Release to take (default: index-<your Evolution CMS version>)}
-        {--docs= : Documentation languages, comma separated (default: aevoast.pull.docs_langs, "en")}
+        {--docs= : Documentation languages, comma separated (default: aevoast.pull.docs_langs, "en"; none if this site has its own, see dDocs)}
         {--no-docs : Skip the documentation}
         {--source= : Only this source, e.g. evolution-cms}
         {--merge : Run ast:merge afterwards}';
@@ -58,6 +59,11 @@ class AstPullCommand extends Command
         $langs = $this->option('no-docs') ? [] : array_values(array_filter(array_map('trim', explode(
             ',', (string) ($this->option('docs') ?: implode(',', (array) ($cfg['docs_langs'] ?? ['en'])))
         ))));
+        if ($langs && !$this->option('docs') && !$this->option('source') && $this->hasCurrentDocs($discovery)) {
+            $langs = [];
+            $this->line('  Documentation not taken: the published one is docs.evo.im, which is out of date, and this site has current pages from dDocs.');
+            $this->line('  Index those with `php artisan ast:parse --layer=docs`, or pass --docs=en to have the old ones too.');
+        }
         $plan = Manifest::select($manifest, $current, $langs, $this->option('source') ?: null);
 
         foreach ($plan['skipped'] as $skip) {
@@ -93,6 +99,17 @@ class AstPullCommand extends Command
         $this->line('Your own code is not in a downloaded index: add it with `php artisan ast:parse --layer=local`, then merge.');
 
         return $failed > 0 ? 1 : 0;
+    }
+
+    private function hasCurrentDocs(SourceDiscovery $discovery): bool
+    {
+        foreach ($discovery->discover(base_path()) as $source) {
+            if (str_starts_with($source['name'], PackageDocs::CMS_DOCS)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function tagForThisSite(SourceDiscovery $discovery): ?string

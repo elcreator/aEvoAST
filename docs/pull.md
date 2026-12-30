@@ -9,7 +9,7 @@ Building the index of Evolution CMS means embedding a few thousand methods and, 
 [![ast:pull a neighbouring release (--tag, --merge)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/15-pull-tag-and-merge.webp)](https://raw.githubusercontent.com/elcreator/videoassets/main/aEvoAST/15-pull-tag-and-merge.mp4)
 
 ```bash
-php artisan ast:pull                    # the index for your Evolution CMS version, plus the English docs
+php artisan ast:pull                    # the index for your Evolution CMS version, plus the English docs.evo.im if the site has no dDocs
 php artisan ast:pull --docs=en,ru       # more documentation languages
 php artisan ast:pull --no-docs          # code only
 php artisan ast:pull --tag=index-3.5.8  # a specific release (a neighbouring version is mostly right)

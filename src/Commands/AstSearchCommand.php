@@ -5,6 +5,7 @@ namespace Elcreator\aEvoAST\Commands;
 use Illuminate\Console\Command;
 use Elcreator\aEvoAST\Embeddings\Embedder;
 use Elcreator\aEvoAST\Search\HybridSearch;
+use Elcreator\aEvoAST\Search\ResultGroups;
 use Elcreator\aEvoAST\Storage\FileWriter;
 use Elcreator\aEvoAST\Storage\IndexMeta;
 use Elcreator\aEvoAST\Storage\VectorSearch;
@@ -18,7 +19,7 @@ class AstSearchCommand extends Command
         {--format= : Index format to read: bin (default), json or csv}
         {--source= : Filter by source name}
         {--layer= : Filter by layer: core, extra, local, docs}
-        {--lang= : Only documentation written in this language: en, ru or uk (code is always searched)}
+        {--lang= : Only documentation written in this language, such as en, ru or uk (code is always searched)}
         {--include-overridden : Include overridden symbols in results}
         {--input= : Custom path to embeddings file}';
 
@@ -119,26 +120,22 @@ class AstSearchCommand extends Command
             $chunks = array_filter($chunks, fn($c) => ($c['meta']['layer'] ?? '') !== 'docs' || ($c['meta']['lang'] ?? 'en') === $wanted);
         }
 
-        // Code and documentation answer different questions and compete badly in one list
-        // (a page of prose would push the method that does the work off the page): two lists.
-        $isDoc = fn(array $c) => ($c['meta']['layer'] ?? '') === 'docs';
-        $groups = ['' => $chunks];
-        if (empty($filterMeta['layer'])) {
-            $docs = array_filter($chunks, $isDoc);   // keys kept: they index $scores
-            $code = array_filter($chunks, fn($c) => !$isDoc($c));
-            if ($docs && $code) {
-                $groups = ['Code' => $code, 'Documentation' => $docs];
-            }
+        if (!empty($filterMeta['layer'])) {
+            $chunks = array_filter($chunks, fn($c) => ($c['meta']['layer'] ?? null) === $filterMeta['layer']);
         }
+
+        // Code and documentation answer different questions and compete badly in one list (a page of
+        // prose would push the method that does the work off the page). Keys kept: they index $scores.
+        $groups = ResultGroups::split($chunks, $topK);
 
         $search = new HybridSearch();
         $shown = 0;
-        foreach ($groups as $title => $group) {
+        foreach ($groups as $title => ['chunks' => $group, 'top' => $top]) {
             $results = $search->search(
                 $query,
                 $queryVector,
                 $group,
-                $topK,
+                $top,
                 activeOnly: !$this->option('include-overridden'),
                 filterMeta: $filterMeta,
                 mode: $mode,
@@ -148,7 +145,7 @@ class AstSearchCommand extends Command
             );
             if ($results) {
                 $shown += count($results);
-                $this->printResults($results, $query, $topK, $title);
+                $this->printResults($results, $query, $top, $title);
             }
         }
 
@@ -162,7 +159,7 @@ class AstSearchCommand extends Command
     private function printResults(array $results, string $query, int $topK, string $title): void
     {
         $this->newLine();
-        $this->info(($title !== '' ? "{$title}: " : '') . "top {$topK} results for: \"{$query}\"");
+        $this->info("{$title}: top {$topK} results for: \"{$query}\"");
         $this->newLine();
 
         foreach ($results as $i => $r) {

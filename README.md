@@ -59,8 +59,9 @@ No Ollama? Skip this step. Everything still works with keyword search, only a li
 **3. Get the index.** Evolution CMS itself is the same for everybody, so you don't have to analyse it yourself: download the ready-made index (about 22 MB with the English documentation), then add your own code.
 
 ```bash
-php artisan ast:pull                      # Evolution CMS and its documentation, for your version
+php artisan ast:pull                      # Evolution CMS, for your version
 php artisan ast:parse --layer=local       # your own snippets, plugins and modules
+php artisan ast:parse --layer=docs        # dDocs (the Help of Evolution CMS 3.6) and docs of installed packages
 php artisan ast:merge
 ```
 
@@ -99,7 +100,7 @@ By default everything runs on your computer. If you point aEvoAST at a *remote* 
 
 ## Documentation
 
-- [Searching](docs/searching.md): reading the results, adding the documentation, keyword search without Ollama
+- [Searching](docs/searching.md): reading the results, the documentation, keyword search without Ollama
 - [Download instead of building](docs/pull.md): `ast:pull` and the published indexes
 - [Using it with an AI assistant](docs/ai-assistants.md)
 - [Commands](docs/commands.md)

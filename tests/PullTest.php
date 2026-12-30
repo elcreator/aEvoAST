@@ -362,4 +362,23 @@ class PullTest extends TestCase
         $this->assertStringContainsString('Bearer s3cret', $apiHeaders);
         $this->assertStringNotContainsString('s3cret', $fileHeaders);
     }
+
+    public function testOtherVersionsOfASourceAreFoundAndNothingElse(): void
+    {
+        $dir = sys_get_temp_dir() . '/aast-ver-' . bin2hex(random_bytes(4));
+        mkdir($dir);
+        $files = ['evolution-cms_3.5.13.symbols.json', 'evolution-cms_3.6.0.symbols.json', 'evolution-cms_extra_1.0.symbols.json',
+            'evolution-cms_dev-main.embeddings.bin', 'evo-docs.symbols.json'];
+        array_map(fn($f) => touch("{$dir}/{$f}"), $files);
+
+        $found = array_map('basename', Manifest::otherVersions($dir, 'evolution-cms', '3.6.0'));
+        sort($found);
+        $unversioned = Manifest::otherVersions($dir, 'evolution-cms', null);
+        array_map(fn($f) => unlink("{$dir}/{$f}"), $files);
+        rmdir($dir);
+
+        $this->assertSame(['evolution-cms_3.5.13.symbols.json', 'evolution-cms_dev-main.embeddings.bin'], $found);
+        $this->assertSame([], $unversioned);
+        $this->assertSame('docs_a_b_dev-feat_x', Manifest::cacheKey('docs/a/b', 'dev-feat/x'));
+    }
 }
