@@ -28,6 +28,7 @@ class OpenAiEmbedder implements Embedder
         private int $retries = 2,
         private int $retryDelayMs = 500,
         ?callable $transport = null,
+        private int $timeout = 120,
     ) {
         $this->url = rtrim($url, '/');
         $this->transport = $transport;
@@ -164,7 +165,7 @@ class OpenAiEmbedder implements Embedder
             CURLOPT_POSTFIELDS     => $body,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_HTTPHEADER     => $headers,
-            CURLOPT_TIMEOUT        => 120,
+            CURLOPT_TIMEOUT        => $this->timeout,
         ]);
         $response = curl_exec($ch);
         $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);

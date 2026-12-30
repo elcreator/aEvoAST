@@ -4,13 +4,15 @@ namespace Elcreator\aEvoAST\Embeddings;
 
 class OllamaEmbedder implements Embedder
 {
-    private const RETRIES = 3;
-
     private string $url;
     private string $model;
     private int $dimensions;
 
-    public function __construct(string $url, string $model)
+    /**
+     * @param  int  $timeout  seconds one request may take
+     * @param  int  $retries  how often a request that stalled is sent again
+     */
+    public function __construct(string $url, string $model, private int $timeout = 300, private int $retries = 3)
     {
         $this->url = rtrim($url, '/');
         $this->model = $model;
@@ -94,7 +96,7 @@ class OllamaEmbedder implements Embedder
                 CURLOPT_POSTFIELDS     => $payload,
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
-                CURLOPT_TIMEOUT        => 300,
+                CURLOPT_TIMEOUT        => $this->timeout,
             ]);
 
             $response = curl_exec($ch);
@@ -103,7 +105,7 @@ class OllamaEmbedder implements Embedder
             curl_close($ch);
 
             $transient = $response === false || $httpCode === 408 || $httpCode === 429 || ($httpCode >= 500 && $httpCode !== 501);
-            if (!$transient || $attempt >= self::RETRIES) {
+            if (!$transient || $attempt >= $this->retries) {
                 break;
             }
             sleep($attempt + 1);
