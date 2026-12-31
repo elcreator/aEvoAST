@@ -79,4 +79,20 @@ class FileWriterTest extends TestCase
     {
         $this->assertSame([], (new FileWriter())->readEmbeddings($this->file . '.nope'));
     }
+
+    public function testChunksCanBeLeftOutWhileReadingAnyFormat(): void
+    {
+        $chunk = fn(string $id, array $v) => ['id' => $id, 'text' => $id, 'meta' => ['layer' => $id], 'embedding' => $v];
+        $writer = new FileWriter();
+        foreach (['bin', 'json', 'csv'] as $format) {
+            $path = sys_get_temp_dir() . '/aast-keep-' . bin2hex(random_bytes(4)) . '.' . $format;
+            $writer->writeEmbeddings($path, [$chunk('core', [1.0, 2.0]), $chunk('docs', [3.0, 4.0])], $format, ['model' => 'm', 'dimensions' => 2]);
+
+            $kept = iterator_to_array($writer->iterateEmbeddings($path, fn($c) => $c['meta']['layer'] === 'docs'), false);
+            unlink($path);
+
+            $this->assertSame(['docs'], array_column($kept, 'id'), $format);
+            $this->assertEquals([3.0, 4.0], $kept[0]['embedding'], $format);
+        }
+    }
 }

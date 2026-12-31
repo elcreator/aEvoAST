@@ -47,7 +47,7 @@ class FileWriter
         $ext = pathinfo($path, PATHINFO_EXTENSION);
 
         return match ($ext) {
-            'csv'   => $this->readEmbeddingsCsv($path),
+            'csv'   => iterator_to_array($this->iterateCsv($path), false),
             'bin'   => iterator_to_array(BinaryIndex::iterate($path), false),
             default => $this->readJsonLines($path),
         };
@@ -102,7 +102,12 @@ class FileWriter
             return;
         }
 
-        foreach ($ext === 'csv' ? $this->readEmbeddingsCsv($path) : $this->iterateJsonLines($path) as $i => $chunk) {
+        if ($ext === 'csv') {
+            yield from $this->iterateCsv($path, $keep);
+            return;
+        }
+
+        foreach ($this->iterateJsonLines($path) as $i => $chunk) {
             if ($keep === null || $keep($chunk)) {
                 yield $i => $chunk;
             }
@@ -225,7 +230,7 @@ class FileWriter
         // Header
         $metaKeys = $this->collectMetaKeys($chunks);
         $header = array_merge(['id', 'text'], $metaKeys, ['embedding']);
-        fputcsv($fp, $header);
+        fputcsv($fp, $header, escape: '\\');
 
         foreach ($chunks as $chunk) {
             $row = [
@@ -241,21 +246,21 @@ class FileWriter
                 ? implode(';', $chunk['embedding'])
                 : '';
 
-            fputcsv($fp, $row);
+            fputcsv($fp, $row, escape: '\\');
         }
 
         fclose($fp);
     }
 
-    private function readEmbeddingsCsv(string $path): array
+    private function iterateCsv(string $path, ?callable $keep = null): \Generator
     {
         $fp = fopen($path, 'r');
-        if ($fp === false) return [];
+        if ($fp === false) return;
 
-        $header = fgetcsv($fp);
+        $header = fgetcsv($fp, escape: '\\');
         if ($header === false) {
             fclose($fp);
-            return [];
+            return;
         }
 
         $embIdx = array_search('embedding', $header);
@@ -265,8 +270,7 @@ class FileWriter
         // Meta keys = everything that isn't id, text, embedding
         $metaKeys = array_values(array_diff($header, ['id', 'text', 'embedding']));
 
-        $chunks = [];
-        while (($row = fgetcsv($fp)) !== false) {
+        while (($row = fgetcsv($fp, escape: '\\')) !== false) {
             $meta = [];
             foreach ($metaKeys as $key) {
                 $colIdx = array_search($key, $header);
@@ -275,21 +279,24 @@ class FileWriter
                 }
             }
 
+            $chunk = [
+                'id'   => $row[$idIdx] ?? '',
+                'text' => $row[$txtIdx] ?? '',
+                'meta' => $meta,
+            ];
+            if ($keep !== null && !$keep($chunk)) {
+                continue;
+            }
+
             $embString = $row[$embIdx] ?? '';
-            $embedding = $embString !== ''
+            $chunk['embedding'] = $embString !== ''
                 ? array_map('floatval', explode(';', $embString))
                 : [];
 
-            $chunks[] = [
-                'id'        => $row[$idIdx] ?? '',
-                'text'      => $row[$txtIdx] ?? '',
-                'meta'      => $meta,
-                'embedding' => $embedding,
-            ];
+            yield $chunk;
         }
 
         fclose($fp);
-        return $chunks;
     }
 
     // ---------------------------------------------------------------
@@ -338,9 +345,9 @@ class FileWriter
         $fp = fopen($path, 'r');
         if ($fp === false) return [];
 
-        $header = fgetcsv($fp);
+        $header = fgetcsv($fp, escape: '\\');
         $symbols = [];
-        while (($row = fgetcsv($fp)) !== false) {
+        while (($row = fgetcsv($fp, escape: '\\')) !== false) {
             $sym = [];
             foreach ($header as $i => $key) {
                 $sym[$key] = $row[$i] ?? '';
