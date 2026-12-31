@@ -127,11 +127,12 @@ class AstSearchCommand extends Command
 
         // Code and documentation answer different questions and compete badly in one list (a page of
         // prose would push the method that does the work off the page). Keys kept: they index $scores.
-        $groups = ResultGroups::split($chunks, $topK);
+        $groups = ResultGroups::split($chunks);
 
         $search = new HybridSearch();
-        $shown = 0;
-        foreach ($groups as $title => ['chunks' => $group, 'top' => $top]) {
+        $answered = [];
+        foreach ($groups as $title => $group) {
+            $top = ResultGroups::top($title, $topK, $answered);
             $results = $search->search(
                 $query,
                 $queryVector,
@@ -144,12 +145,12 @@ class AstSearchCommand extends Command
                 vectorScores: $queryVector !== null ? $scores : null,
             );
             if ($results) {
-                $shown += count($results);
+                $answered[] = $title;
                 $this->printResults($results, $query, $top, $title);
             }
         }
 
-        if ($shown === 0) {
+        if (!$answered) {
             $this->warn('No results found.');
         }
 

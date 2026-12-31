@@ -21,22 +21,24 @@ class ResultGroupsTest extends TestCase
             self::chunk('docs', 'evo-docs-ru'),
             self::chunk('docs', 'our-handbook'),
             self::chunk('local', 'local/custom'),
-        ], 10);
+        ]);
 
         $this->assertSame([ResultGroups::CODE, ResultGroups::DOCS, ResultGroups::OLD_DOCS], array_keys($groups));
         // The keys index the vector scores.
-        $this->assertSame([2, 5], array_keys($groups[ResultGroups::CODE]['chunks']));
-        $this->assertSame([1, 4], array_keys($groups[ResultGroups::DOCS]['chunks']));
-        $this->assertSame([0, 3], array_keys($groups[ResultGroups::OLD_DOCS]['chunks']));
-        $this->assertSame([10, 10, 3], array_column($groups, 'top'));
+        $this->assertSame([2, 5], array_keys($groups[ResultGroups::CODE]));
+        $this->assertSame([1, 4], array_keys($groups[ResultGroups::DOCS]));
+        $this->assertSame([0, 3], array_keys($groups[ResultGroups::OLD_DOCS]));
     }
 
-    public function testOldDocsAloneAreShownInFullButStillNamedOld(): void
+    public function testOldDocsAreCutShortOnlyWhenCurrentOnesAnswered(): void
     {
-        $groups = ResultGroups::split([self::chunk('docs', 'evo-docs')], 10);
+        $groups = ResultGroups::split([self::chunk('docs', 'evo-docs')]);
 
         $this->assertSame([ResultGroups::OLD_DOCS], array_keys($groups));
-        $this->assertSame(10, $groups[ResultGroups::OLD_DOCS]['top']);
-        $this->assertSame([], ResultGroups::split([], 10));
+        $this->assertSame([], ResultGroups::split([]));
+        $this->assertSame(3, ResultGroups::top(ResultGroups::OLD_DOCS, 10, [ResultGroups::CODE, ResultGroups::DOCS]));
+        $this->assertSame(2, ResultGroups::top(ResultGroups::OLD_DOCS, 2, [ResultGroups::DOCS]));
+        $this->assertSame(10, ResultGroups::top(ResultGroups::OLD_DOCS, 10, [ResultGroups::CODE]));
+        $this->assertSame(10, ResultGroups::top(ResultGroups::DOCS, 10, [ResultGroups::CODE]));
     }
 }

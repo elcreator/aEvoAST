@@ -19,9 +19,9 @@ final class ResultGroups
 
     /**
      * @param  array<int, array>  $chunks
-     * @return array<string, array{chunks: array<int, array>, top: int}>  by title; chunks keep their keys
+     * @return array<string, array<int, array>>  by title; chunks keep their keys
      */
-    public static function split(array $chunks, int $top): array
+    public static function split(array $chunks): array
     {
         $groups = [self::CODE => [], self::DOCS => [], self::OLD_DOCS => []];
         foreach ($chunks as $i => $chunk) {
@@ -34,12 +34,16 @@ final class ResultGroups
             $groups[$title][$i] = $chunk;
         }
 
-        $out = [];
-        foreach (array_filter($groups) as $title => $group) {
-            $limited = $title === self::OLD_DOCS && $groups[self::DOCS];
-            $out[$title] = ['chunks' => $group, 'top' => $limited ? min($top, self::OLD_TOP) : $top];
-        }
+        return array_filter($groups);
+    }
 
-        return $out;
+    /**
+     * How many results a list shows.
+     *
+     * @param  string[]  $answered  the lists before it that found something
+     */
+    public static function top(string $title, int $top, array $answered): int
+    {
+        return $title === self::OLD_DOCS && in_array(self::DOCS, $answered, true) ? min($top, self::OLD_TOP) : $top;
     }
 }
