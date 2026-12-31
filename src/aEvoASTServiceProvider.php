@@ -2,6 +2,7 @@
 
 namespace Elcreator\aEvoAST;
 
+use Dmi3yy\dDocs\Contracts\DocumentRanker;
 use Illuminate\Support\ServiceProvider;
 use Elcreator\aEvoAST\Commands\AstParseCommand;
 use Elcreator\aEvoAST\Commands\AstPullCommand;
@@ -10,7 +11,10 @@ use Elcreator\aEvoAST\Commands\AstSearchCommand;
 use Elcreator\aEvoAST\Commands\AstStatusCommand;
 use Elcreator\aEvoAST\Embeddings\Embedder;
 use Elcreator\aEvoAST\Embeddings\EmbedderFactory;
+use Elcreator\aEvoAST\Integrations\DDocsRanker;
+use Elcreator\aEvoAST\Parsers\SourceDiscovery;
 use Elcreator\aEvoAST\Parsers\SymbolMapParser;
+use Elcreator\aEvoAST\Search\PageSearch;
 
 class aEvoASTServiceProvider extends ServiceProvider
 {
@@ -49,5 +53,32 @@ class aEvoASTServiceProvider extends ServiceProvider
         $this->app->singleton(Embedder::class, function ($app) {
             return EmbedderFactory::make($app['config']['aevoast']);
         });
+
+        if (interface_exists(DocumentRanker::class) && $this->app['config']->get('aevoast.ddocs.enabled', true)) {
+            $this->app->bind(DocumentRanker::class, fn($app) => new DDocsRanker($this->pageSearch($app)));
+        }
+    }
+
+    private function pageSearch($app): PageSearch
+    {
+        $config = $app['config']['aevoast'];
+        $format = $config['output']['format'] ?? 'bin';
+
+        // Somebody is typing: ask once and briefly, and leave an embedder that failed alone for a minute.
+        $embedder = EmbedderFactory::make(['request' => ['timeout' => $config['ddocs']['timeout'] ?? 10, 'retries' => 0]] + $config);
+        // Ollama costs nothing per question, wherever it runs (a container name counts as remote).
+        $paid = $embedder->getDriver() !== 'ollama' && $embedder->isRemote();
+        if (($paid && !($config['ddocs']['remote'] ?? false)) || $app['cache']->get('aevoast.embedder_down')) {
+            $embedder = null;
+        }
+
+        return new PageSearch(
+            base_path($config['output']['path'] ?? '.ast') . "/merged.embeddings.{$format}",
+            $embedder,
+            array_column($app->make(SourceDiscovery::class)->docsPaths(base_path()), 'path', 'name'),
+            (float) ($config['search']['vector_weight'] ?? 1.0),
+            (float) ($config['search']['lexical_weight'] ?? 0.3),
+            fn() => $app['cache']->put('aevoast.embedder_down', true, 60),
+        );
     }
 }

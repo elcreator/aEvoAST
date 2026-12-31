@@ -90,23 +90,23 @@ class FileWriter
      *
      * @return \Generator<int, array>
      */
-    public function iterateEmbeddings(string $path): \Generator
+    public function iterateEmbeddings(string $path, ?callable $keep = null): \Generator
     {
         if (!file_exists($path)) {
             return;
         }
 
         $ext = pathinfo($path, PATHINFO_EXTENSION);
-        if ($ext === 'csv') {
-            yield from $this->readEmbeddingsCsv($path);
-            return;
-        }
         if ($ext === 'bin') {
-            yield from BinaryIndex::iterate($path);
+            yield from BinaryIndex::iterate($path, $keep);
             return;
         }
 
-        yield from $this->iterateJsonLines($path);
+        foreach ($ext === 'csv' ? $this->readEmbeddingsCsv($path) : $this->iterateJsonLines($path) as $i => $chunk) {
+            if ($keep === null || $keep($chunk)) {
+                yield $i => $chunk;
+            }
+        }
     }
 
     /**

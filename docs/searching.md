@@ -61,6 +61,18 @@ Its `en/` folder is partly Russian: when this was measured (docs commit `83d4310
 - `--lang=en` shows only English documentation (code is always searched): `php artisan ast:search "clear the cache" --lang=en`
 - English questions find Russian pages thanks to the multilingual default model (`bge-m3`). With the English-only `nomic-embed-text` they mostly don't: it found the right page in the top 5 for 4 of 20 test questions, `bge-m3` for 15. Keyword search can't bridge languages at all (it still matches identifiers and code such as `clearCache`).
 
+## In the manager: the search of dDocs
+
+dDocs, the Help of Evolution CMS 3.6, has a search field that finds the text as it is typed. With aEvoAST installed and an index merged (`ast:parse`, `ast:merge`), the same field first lists up to eight best matches of this index, so a question finds its page. It needs a dDocs version with the `DocumentRanker` contract; there is nothing to switch on.
+
+- Only pages dDocs shows are listed: no code, and no docs.evo.im.
+- The English index also answers for translated pages: a question in Ukrainian opens the Ukrainian page.
+- Pages written or changed after the last `ast:parse` are found by dDocs' own search, below the best matches.
+- A question goes to the embedder at each pause in typing. If it doesn't answer within 10 seconds, keywords do, and it is left alone for a minute. The first question after a few idle minutes takes longer, while Ollama loads the model. A remote OpenAI-compatible service is not used here unless `AST_DDOCS_REMOTE=true`: every pause would be a request you may pay for.
+- Keywords are English only. Without an embedder, a question in another language is left to dDocs' own search.
+
+`AST_DDOCS_SEARCH=false` turns it off, `AST_DDOCS_TIMEOUT` changes the 10 seconds (give Ollama time to load the model: cut off, it starts over).
+
 ## No Ollama: keyword search only
 
 Without Ollama, the index still works. Build it without embeddings:
