@@ -66,7 +66,7 @@ class SourceDiscovery
             foreach (InstalledPackages::forEvolution($this->vendorPath($basePath)) as $package) {
                 $seen[$package['name']] = true;
                 foreach ($localRoots as $root) {
-                    if (str_starts_with($package['path'], $root . DIRECTORY_SEPARATOR)) {
+                    if (str_starts_with($package['path'] . DIRECTORY_SEPARATOR, $root . DIRECTORY_SEPARATOR)) {
                         continue 2; // core/custom/packages/x: read with the layer 'local'
                     }
                 }

@@ -150,13 +150,13 @@ class SourceDiscoveryTest extends TestCase
             'acme/private' => ['type' => 'evolutioncms-module', 'notification-url' => null],
             'elcreator/hybridauth' => ['type' => 'library'], 'guzzlehttp/psr7' => [], 'evolution-cms/evolution' => [],
             'acme/custom' => ['type' => 'evolutioncms-plugin', 'install-path' => '../../custom/packages/custom'],
-            'seiger/slang' => [], 'acme/gone' => ['type' => 'evolutioncms-plugin'],
+            'acme/exact' => ['type' => 'evolutioncms-plugin'], 'seiger/slang' => [], 'acme/gone' => ['type' => 'evolutioncms-plugin'],
         ]);
         $this->dirs(...array_map(fn($p) => "core/vendor/{$p}", ['elcreator/amount', 'acme/shop', 'acme/private', 'elcreator/hybridauth',
-            'guzzlehttp/psr7', 'evolution-cms/evolution', 'seiger/slang', 'seiger/unlisted']));
+            'guzzlehttp/psr7', 'evolution-cms/evolution', 'acme/exact', 'seiger/slang', 'seiger/unlisted']));
         $this->dirs('core/custom/packages/custom');
 
-        $config = ['auto_docs' => false, 'local_paths' => ['core/custom'], 'extra_vendors' => ['seiger']];
+        $config = ['auto_docs' => false, 'local_paths' => ['core/custom', 'core/vendor/acme/exact'], 'extra_vendors' => ['seiger']];
         $found = (new SourceDiscovery($config))->discover($this->root . '/core');
         $extras = array_column(array_filter($found, fn($s) => $s['layer'] === 'extra'), null, 'name');
 
