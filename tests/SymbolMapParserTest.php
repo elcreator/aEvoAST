@@ -41,6 +41,22 @@ class SymbolMapParserTest extends TestCase
         $this->assertSame([], $res['errors']);
     }
 
+    public function testTheTestsOfAnExtraAreLeftOutButNotAFolderOfItsCode(): void
+    {
+        foreach (['tests/Unit' => 'CheckTest', 'src/Test' => 'Kept'] as $d => $class) {
+            mkdir("{$this->dir}/{$d}", 0777, true);
+            file_put_contents("{$this->dir}/{$d}/{$class}.php", "<?php class {$class} {}");
+        }
+        $names = function (string $layer): array {
+            $n = array_column((new SymbolMapParser())->parseDirectory($this->dir, $layer, 'mine')['symbols'], 'name');
+            sort($n);
+            return $n;
+        };
+
+        $this->assertSame(['Kept', 'Mine'], $names('extra'));
+        $this->assertSame(['CheckTest', 'Kept', 'Mine'], $names('local'));
+    }
+
     public function testScanningAVendorPackageDirectlyStillWorks(): void
     {
         // Only nested vendor/ is skipped, not a root that happens to live inside one.

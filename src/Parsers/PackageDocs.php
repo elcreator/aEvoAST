@@ -12,7 +12,6 @@ final class PackageDocs
     /** dDocs, whose pages describe Evolution CMS itself and replace docs.evo.im. */
     public const CMS_DOCS = 'docs/dmi3yy/ddocs';
 
-    private const VENDORS = ['dmi3yy', 'seiger', 'evolution-cms', 'evolution-cms-extras', 'evolutioncms-services', 'elcreator'];
     private const LANGUAGES = ['en', 'uk', 'ru', 'pl', 'de', 'fr'];
 
     /**
@@ -21,16 +20,10 @@ final class PackageDocs
      */
     public static function discover(string $vendorPath, array $langs = ['en']): array
     {
-        $installed = $vendorPath . '/composer/installed.json';
-        $data = is_file($installed) ? json_decode((string) file_get_contents($installed), true) : null;
         $sources = [];
 
-        foreach (is_array($data) ? ($data['packages'] ?? $data) : [] as $package) {
-            $name = is_array($package) ? (string) ($package['name'] ?? '') : '';
-            $root = $vendorPath . '/composer/' . ($package['install-path'] ?? "../{$name}");
-            if ($name === '' || $name === 'evolution-cms/evolution' || !self::isEvolutionPackage($package)) {
-                continue;
-            }
+        foreach (InstalledPackages::forEvolution($vendorPath) as $package) {
+            $root = $package['path'];
             $docs = is_dir($root . '/docs') ? $root . '/docs' : $root . '/Docs';
             if (!is_dir($docs)) {
                 continue;
@@ -40,11 +33,10 @@ final class PackageDocs
                 $sources[] = [
                     'path'    => realpath($path),
                     'layer'   => 'docs',
-                    'name'    => "docs/{$name}" . ($lang === 'en' ? '' : "-{$lang}"),
-                    'version' => $package['version'] ?? null,
+                    'name'    => "docs/{$package['name']}" . ($lang === 'en' ? '' : "-{$lang}"),
+                    'version' => $package['version'],
                     'lang'    => $lang,
-                    // A path repository is code of this site, not a published package.
-                    'own'     => ($package['dist']['type'] ?? '') === 'path',
+                    'own'     => $package['own'],
                 ];
             }
         }
@@ -72,12 +64,5 @@ final class PackageDocs
 
         return array_intersect_key($available, array_flip($wanted))
             ?: ($wanted ? array_intersect_key($available, ['en' => 1]) : []);
-    }
-
-    private static function isEvolutionPackage(array $package): bool
-    {
-        return in_array(strtolower(strtok($package['name'], '/')), self::VENDORS, true)
-            || str_contains(strtolower((string) ($package['type'] ?? '')), 'evolution')
-            || isset($package['require']['evolution-cms/evolution']);
     }
 }

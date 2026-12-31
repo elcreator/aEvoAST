@@ -13,7 +13,7 @@
 | Layer | Priority | What |
 |---|---|---|
 | `core` | 0 (lowest) | Evolution CMS itself |
-| `extra` | 1 | Installed packages (`seiger/*`, `evolution-cms-extras/*`) |
+| `extra` | 1 | Installed packages made for Evolution CMS, by their Composer type or requirements |
 | `local` | 2 (highest) | Your snippets, plugins, modules, `core/custom` |
 | `docs` | n/a | Documentation sections (never overrides code) |
 

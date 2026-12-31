@@ -53,7 +53,10 @@ class SymbolMapParser
         $iterator = new RecursiveIteratorIterator(
             new \RecursiveCallbackFilterIterator(
                 new RecursiveDirectoryIterator($path, RecursiveDirectoryIterator::SKIP_DOTS),
-                fn(SplFileInfo $f) => !$f->isDir() || !in_array($f->getFilename(), self::SKIP_DIRS, true)
+                fn(SplFileInfo $f) => !$f->isDir() || !(in_array($f->getFilename(), self::SKIP_DIRS, true)
+                    // The tests of a package say nothing about how to use it, and can outnumber its code.
+                    || ($layer === 'extra' && in_array(strtolower($f->getFilename()), ['tests', 'test'], true)
+                        && realpath($f->getPath()) === realpath($path)))
             ),
             RecursiveIteratorIterator::LEAVES_ONLY
         );

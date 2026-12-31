@@ -73,8 +73,9 @@ return [
     | Define which directories belong to which layer.
     | layer: 'core' | 'extra' | 'local'
     |
-    | 'auto_extras' => true will auto-discover installed composer packages
-    | under evolution-cms-extras/* and other known Evo extra vendors.
+    | 'auto_extras' => true finds every installed Composer package made for
+    | Evolution CMS (by its type or its requirements), whoever made it.
+    | 'extra_vendors': everything else of these vendors is indexed as well.
     |
     */
 
