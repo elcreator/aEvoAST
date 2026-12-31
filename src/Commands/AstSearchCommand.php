@@ -120,8 +120,9 @@ class AstSearchCommand extends Command
             $chunks = array_filter($chunks, fn($c) => ($c['meta']['layer'] ?? '') !== 'docs' || ($c['meta']['lang'] ?? 'en') === $wanted);
         }
 
-        if (!empty($filterMeta['layer'])) {
-            $chunks = array_filter($chunks, fn($c) => ($c['meta']['layer'] ?? null) === $filterMeta['layer']);
+        // Before the lists are made: how many old pages to show depends on what else is searched.
+        foreach ($filterMeta as $key => $value) {
+            $chunks = array_filter($chunks, fn($c) => ($c['meta'][$key] ?? null) === $value);
         }
 
         // Code and documentation answer different questions and compete badly in one list (a page of
@@ -137,7 +138,6 @@ class AstSearchCommand extends Command
                 $group,
                 $top,
                 activeOnly: !$this->option('include-overridden'),
-                filterMeta: $filterMeta,
                 mode: $mode,
                 vectorWeight: (float) config('aevoast.search.vector_weight', 1.0),
                 lexicalWeight: (float) config('aevoast.search.lexical_weight', 0.3),

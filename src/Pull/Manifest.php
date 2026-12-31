@@ -54,7 +54,8 @@ final class Manifest
 
         return array_values(array_filter(
             glob("{$cachePath}/{$prefix}*") ?: [],
-            fn($file) => !str_starts_with(basename($file), self::cacheKey($name, $version) . '.')
+            // Up to ".symbols" / ".embeddings": 3.6 is not 3.6.1.
+            fn($file) => preg_replace('/\.(symbols|embeddings)\..+$/', '', basename($file)) !== self::cacheKey($name, $version)
                 // A longer package name ("shop_extra") is no version.
                 && preg_match('/^(v?\d|dev-)/', substr(basename($file), strlen($prefix))) === 1,
         ));

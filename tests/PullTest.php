@@ -374,11 +374,18 @@ class PullTest extends TestCase
         $found = array_map('basename', Manifest::otherVersions($dir, 'evolution-cms', '3.6.0'));
         sort($found);
         $unversioned = Manifest::otherVersions($dir, 'evolution-cms', null);
+        touch("{$dir}/evolution-cms_3.6.embeddings.bin");
+        $shorter = array_map('basename', Manifest::otherVersions($dir, 'evolution-cms', '3.6'));
+        $longer = array_map('basename', Manifest::otherVersions($dir, 'evolution-cms', '3.6.0'));
+        unlink("{$dir}/evolution-cms_3.6.embeddings.bin");
         array_map(fn($f) => unlink("{$dir}/{$f}"), $files);
         rmdir($dir);
 
         $this->assertSame(['evolution-cms_3.5.13.symbols.json', 'evolution-cms_dev-main.embeddings.bin'], $found);
         $this->assertSame([], $unversioned);
+        $this->assertNotContains('evolution-cms_3.6.embeddings.bin', $shorter);
+        $this->assertContains('evolution-cms_3.6.0.symbols.json', $shorter);
+        $this->assertContains('evolution-cms_3.6.embeddings.bin', $longer);
         $this->assertSame('docs_a_b_dev-feat_x', Manifest::cacheKey('docs/a/b', 'dev-feat/x'));
     }
 }
