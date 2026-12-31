@@ -158,11 +158,12 @@ final class BinaryIndex
     }
 
     /**
+     * @param  (callable(array): bool)|null  $keep  asked before the vector is read, so chunks nobody wants cost little
      * @return \Generator<int, array{id: string, text: string, meta: array, embedding: float[]}>
      *
      * @throws \RuntimeException when the file is not a valid index
      */
-    public static function iterate(string $path): \Generator
+    public static function iterate(string $path, ?callable $keep = null): \Generator
     {
         $fp = @fopen($path, 'rb');
         if ($fp === false) {
@@ -198,6 +199,13 @@ final class BinaryIndex
                     throw new \RuntimeException("Corrupt index (chunk {$i} is not valid): {$path}");
                 }
                 $chunk['meta'] = is_array($chunk['meta'] ?? null) ? $chunk['meta'] : [];
+
+                if ($keep !== null && !$keep($chunk)) {
+                    if ($header['hasVectors']) {
+                        fseek($fp, $rowBytes, SEEK_CUR);
+                    }
+                    continue;
+                }
 
                 $chunk['embedding'] = [];
                 if ($header['hasVectors']) {

@@ -135,6 +135,26 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Search in dDocs
+    |--------------------------------------------------------------------------
+    |
+    | dDocs (the Help of Evolution CMS 3.6) shows the best matches of this index above its own
+    | search results. It searches while people type: a question goes to the embedder at each pause,
+    | so a remote (paid) 'openai' embedder is used only with 'remote' => true, else keywords answer.
+    | 'timeout' is how many seconds a question may take before keywords answer instead. Ollama loads
+    | the model at the first question after a while and gives up loading when it is cut off, so leave
+    | it enough time for that.
+    |
+    */
+
+    'ddocs' => [
+        'enabled' => (bool) env('AST_DDOCS_SEARCH', true),
+        'remote'  => (bool) env('AST_DDOCS_REMOTE', false),
+        'timeout' => (int) env('AST_DDOCS_TIMEOUT', 10),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Embedding Batch Size
     |--------------------------------------------------------------------------
     |

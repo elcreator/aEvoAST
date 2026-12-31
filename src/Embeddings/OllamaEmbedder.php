@@ -97,6 +97,7 @@ class OllamaEmbedder implements Embedder
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
                 CURLOPT_TIMEOUT        => $this->timeout,
+                CURLOPT_CONNECTTIMEOUT => min(5, $this->timeout),
             ]);
 
             $response = curl_exec($ch);
