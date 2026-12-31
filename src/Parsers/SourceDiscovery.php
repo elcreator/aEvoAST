@@ -99,7 +99,18 @@ class SourceDiscovery
             array_push($sources, ...PackageDocs::discover($this->vendorPath($basePath), (array) $this->cfg('docs_langs', ['en'])));
         }
 
-        // Layer 'docs': documentation to search next to the code (a checkout of evo-docs, say).
+        return array_merge($sources, $this->docsPaths($basePath));
+    }
+
+    /**
+     * Layer 'docs': documentation to search next to the code (a checkout of evo-docs, say).
+     *
+     * @return array<int, array{path: string, layer: string, name: string, version: string|null, lang: string}>
+     */
+    public function docsPaths(string $basePath): array
+    {
+        $siteRoot = is_file($basePath . '/src/Core.php') ? dirname($basePath) : $basePath;
+        $sources = [];
         foreach ($this->cfg('docs_paths', []) as $docs) {
             $path = (string) ($docs['path'] ?? '');
             if ($path !== '' && !preg_match('#^([a-zA-Z]:)?[/\\\\]#', $path)) {

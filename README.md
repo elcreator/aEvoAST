@@ -21,6 +21,7 @@ It indexes Evolution CMS itself, the extras you installed, and your own snippets
 - Override tracking: when your code overrides core, the winner is shown and the overridden version stays in the index.
 - Results come as two lists, **Code** and **Documentation**, and documentation that is not English is marked.
 - `merged.symbols.json`, a map of every class and method (signatures only), to hand to an AI assistant.
+- The search field of dDocs (the Help of Evolution CMS 3.6) lists the [best matches](docs/searching.md#in-the-manager-the-search-of-ddocs) of this index first.
 - With a remote embedding service, your own code is never sent unless you allow it.
 
 ## Who is this for?

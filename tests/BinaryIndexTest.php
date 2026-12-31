@@ -227,4 +227,17 @@ class BinaryIndexTest extends TestCase
 
         $this->assertLessThan(filesize($this->dir . '/x.embeddings.json') / 3, filesize($this->dir . '/x.embeddings.bin'));
     }
+
+    public function testSkippedChunksDoNotShiftTheVectors(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'aast') . '.bin';
+        $chunk = fn(string $id, array $v) => ['id' => $id, 'text' => $id, 'meta' => [], 'embedding' => $v];
+        BinaryIndex::write($path, [$chunk('a', [1.0, 2.0]), $chunk('b', [3.0, 4.0]), $chunk('c', [5.0, 6.0])], ['model' => 'm', 'dimensions' => 2]);
+
+        $kept = iterator_to_array(BinaryIndex::iterate($path, fn($c) => $c['id'] === 'c'));
+        unlink($path);
+
+        $this->assertSame([2], array_keys($kept));
+        $this->assertSame([5.0, 6.0], $kept[2]['embedding']);
+    }
 }
