@@ -44,7 +44,7 @@ Results come in separate lists, most trustworthy first:
 
 1. **Code**: what is really installed. Where a page says otherwise, the code is right.
 2. **Documentation**: dDocs, installed packages and your own folders.
-3. **Old documentation**: docs.evo.im, at most three pages if there is a current one.
+3. **Old documentation**: docs.evo.im, at most three pages when current documentation has an answer.
 
 ### The old documentation (docs.evo.im)
 
