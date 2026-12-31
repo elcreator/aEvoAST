@@ -83,6 +83,27 @@ class SourceDiscoveryTest extends TestCase
         $this->assertSame([], (new SourceDiscovery(['auto_extras' => false, 'local_paths' => []]))->discover($this->root . '/empty'));
     }
 
+    public function testTheVersionOfACoreInstalledFromABranchIsTheOneThatRuns(): void
+    {
+        $this->dirs('core/src');
+        $versionFor = function (string $locked): ?string {
+            file_put_contents($this->root . '/core/composer.lock', json_encode(['packages' => [['name' => 'evolution-cms/evolution', 'version' => $locked]]]));
+
+            $discovery = new class (['auto_extras' => false, 'local_paths' => []]) extends SourceDiscovery {
+                protected function runningCoreVersion(): ?string
+                {
+                    return '3.6.0';
+                }
+            };
+
+            return $discovery->discover($this->root)[0]['version'];
+        };
+
+        $this->assertSame('3.6.0', $versionFor('3.6.x-dev'));
+        $this->assertSame('3.6.0', $versionFor('dev-main'));
+        $this->assertSame('3.5.13', $versionFor('3.5.13'));
+    }
+
     public function testDocumentationSourcesComeFromConfigAbsoluteOrRelativeToTheSite(): void
     {
         $this->dirs('core/src', 'docs-rel/en', 'elsewhere');
