@@ -11,14 +11,16 @@ name: Publish index
 #         gh api repos/elcreator/aEvoAST/dispatches -f event_type=evolution-release -f "client_payload[ref]=$TAG"
 #     with a token that may write to this repository.
 #
-# The embeddings are made on a CPU with Ollama and bge-m3: expect a long run (the job below is
-# allowed five hours). Nothing here has run yet; the first manual run is the test.
+# A version that is not released yet can be built by hand from its branch (3.6.x): the index gets the
+# version the branch reports and is a pre-release, which the first run after the release replaces.
+#
+# The embeddings are made on a CPU with Ollama and bge-m3: about 50 minutes.
 
 on:
   workflow_dispatch:
     inputs:
       evolution_ref:
-        description: 'Evolution CMS version, e.g. 3.5.9 (default: its latest release)'
+        description: 'Evolution CMS version, e.g. 3.5.9 (default: its latest release), or a branch such as 3.6.x'
         required: false
       langs:
         description: 'Documentation languages to include'
@@ -60,15 +62,33 @@ jobs:
           if [ -z "$ref" ]; then
             ref="$(gh api repos/evolution-cms/evolution/releases/latest --jq .tag_name)"
           fi
-          # a version number and nothing else: it ends up in a tag, a path and a command line
-          if ! printf '%s' "$ref" | grep -Eq '^[0-9]+(\.[0-9]+)*$'; then
-            echo "Not a version number: $ref" >&2; exit 1
+          # a version number or its branch and nothing else: it ends up in a tag, a path and a command line
+          if ! printf '%s' "$ref" | grep -Eq '^[0-9]+(\.[0-9]+)*(\.x)?$'; then
+            echo "Not a version number or branch: $ref" >&2; exit 1
+          fi
+          version="$ref"
+          branch=false
+          if [ "${ref%.x}" != "$ref" ]; then
+            branch=true
+            version="$(gh api -H 'Accept: application/vnd.github.raw' "repos/evolution-cms/evolution/contents/core/factory/version.php?ref=$ref" \
+              | sed -n "s/^ *'version' => '\([0-9.]*\)',.*/\1/p")"
+            if ! printf '%s' "$version" | grep -Eq '^[0-9]+(\.[0-9]+)*$'; then
+              echo "Cannot tell the version of $ref" >&2; exit 1
+            fi
+            if gh release view "$version" -R evolution-cms/evolution >/dev/null 2>&1; then
+              echo "$version is released: build it from its tag, not from $ref" >&2; exit 1
+            fi
           fi
           if ! printf '%s' "$LANGS" | grep -Eq '^[a-z]{2,3}(,[a-z]{2,3})*$'; then
             echo "Bad language list: $LANGS" >&2; exit 1
           fi
-          tag="index-$ref"
-          if gh release view "$tag" >/dev/null 2>&1 && [ "$REBUILD" != "true" ]; then
+          tag="index-$version"
+          existing="$(gh release view "$tag" --json isPrerelease --jq .isPrerelease 2>/dev/null || true)"
+          # an index made from the branch gives way to that of the release
+          if [ "$existing" = "true" ] && [ "$branch" = "false" ]; then
+            existing=""
+          fi
+          if [ -n "$existing" ] && [ "$REBUILD" != "true" ]; then
             echo "$tag already exists, nothing to do"
             echo "build=false" >> "$GITHUB_OUTPUT"
           else
@@ -76,6 +96,8 @@ jobs:
           fi
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
 
       - name: Fetch Evolution CMS
         if: steps.plan.outputs.build == 'true'
@@ -128,11 +150,21 @@ jobs:
         env:
           TAG: ${{ steps.plan.outputs.tag }}
           REF: ${{ steps.plan.outputs.ref }}
+          VERSION: ${{ steps.plan.outputs.version }}
+          BRANCH: ${{ steps.plan.outputs.branch }}
         run: |
           set -euo pipefail
+          # the branch may have moved to another version since the plan was made
+          test "$(php -r 'echo json_decode(file_get_contents("dist/manifest.json"), true)["evolution"];')" = "$VERSION"
+          from=""
+          flags=(--latest=false)
+          if [ "$BRANCH" = "true" ]; then
+            from=" Built from the branch $REF at $(git -C evolution rev-parse --short=10 HEAD), before the release; the index of the release will replace it."
+            flags+=(--prerelease)
+          fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release delete "$TAG" --cleanup-tag --yes
           fi
-          gh release create "$TAG" dist/* \
-            --title "Index for Evolution CMS $REF" \
-            --notes "Ready-made aEvoAST index of Evolution CMS $REF and its documentation (model: bge-m3). Download with \`php artisan ast:pull\`; \`manifest.json\` lists the files and their checksums."
+          gh release create "$TAG" dist/* "${flags[@]}" \
+            --title "Index for Evolution CMS $VERSION" \
+            --notes "Ready-made aEvoAST index of Evolution CMS $VERSION and its documentation (model: bge-m3). Download with \`php artisan ast:pull\`; \`manifest.json\` lists the files and their checksums.$from"
