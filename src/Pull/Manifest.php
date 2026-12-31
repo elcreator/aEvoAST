@@ -43,19 +43,31 @@ final class Manifest
      * neighbouring release. ast:merge takes every cached file, so they would answer instead of
      * what is installed.
      *
+     * @param  string[]  $names  all sources of the site: "shop_2" is a package of its own, not version 2 of "shop"
      * @return string[]
      */
-    public static function otherVersions(string $cachePath, string $name, ?string $version): array
+    public static function otherVersions(string $cachePath, string $name, ?string $version, array $names = []): array
     {
         if (!$version) {
             return [];
         }
         $prefix = self::cacheKey($name, null) . '_';
+        $others = array_filter(array_map(fn($n) => self::cacheKey($n, null), $names), fn($key) => str_starts_with($key, $prefix));
+        $isOther = function (string $file) use ($others): bool {
+            foreach ($others as $key) {
+                if (preg_match('/^' . preg_quote($key, '/') . '[_.]/', $file)) {
+                    return true;
+                }
+            }
+
+            return false;
+        };
 
         return array_values(array_filter(
             glob("{$cachePath}/{$prefix}*") ?: [],
             // Up to ".symbols" / ".embeddings": 3.6 is not 3.6.1.
             fn($file) => preg_replace('/\.(symbols|embeddings)\..+$/', '', basename($file)) !== self::cacheKey($name, $version)
+                && !$isOther(basename($file))
                 // A longer package name ("shop_extra") is no version.
                 && preg_match('/^(v?\d|dev-)/', substr(basename($file), strlen($prefix))) === 1,
         ));

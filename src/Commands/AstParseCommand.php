@@ -86,6 +86,7 @@ class AstParseCommand extends Command
 
         $mayEmbedLocal = EmbedderFactory::mayEmbedLocal($embedder, config('aevoast'));
 
+        $names = array_column($discovery->discover(base_path()), 'name');
         $totalSymbols = 0;
         $totalChunks = 0;
 
@@ -116,7 +117,7 @@ class AstParseCommand extends Command
 
                 if ($fresh) {
                     $this->line("  <comment>cached</comment>  {$source['name']} → {$embeddingsFile}");
-                    $this->forgetOtherVersions($cachePath, $source);
+                    $this->forgetOtherVersions($cachePath, $source, $names);
                     continue;
                 }
                 if ($hasVectors) {
@@ -177,7 +178,7 @@ class AstParseCommand extends Command
             $writer->writeEmbeddings($embeddingsFile, $chunks, $format, $meta);
             IndexMeta::write($embeddingsFile, $meta);
             $this->info("  ✓ " . ($sourceEmbeds ? 'Embeddings' : 'Chunks (keyword only)') . " → {$embeddingsFile}");
-            $this->forgetOtherVersions($cachePath, $source);
+            $this->forgetOtherVersions($cachePath, $source, $names);
         }
 
         $this->newLine();
@@ -187,9 +188,9 @@ class AstParseCommand extends Command
         return 0;
     }
 
-    private function forgetOtherVersions(string $cachePath, array $source): void
+    private function forgetOtherVersions(string $cachePath, array $source, array $names): void
     {
-        foreach (Manifest::otherVersions($cachePath, $source['name'], $source['version']) as $file) {
+        foreach (Manifest::otherVersions($cachePath, $source['name'], $source['version'], $names) as $file) {
             unlink($file);
         }
     }
