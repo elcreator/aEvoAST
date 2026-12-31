@@ -54,8 +54,7 @@ class SourceDiscovery
                 'path'    => $corePath,
                 'layer'   => 'core',
                 'name'    => 'evolution-cms',
-                'version' => $this->getComposerVersion($basePath, 'evolution-cms/evolution')
-                    ?? $this->runningCoreVersion(),
+                'version' => $this->coreVersion($this->getComposerVersion($basePath, 'evolution-cms/evolution')),
             ];
         }
 
@@ -163,8 +162,16 @@ class SourceDiscovery
         return null;
     }
 
+    /** A branch (3.6.x-dev) says nothing about the version, and indexes are published by version. */
+    private function coreVersion(?string $locked): ?string
+    {
+        $isBranch = $locked === null || str_starts_with($locked, 'dev-') || str_ends_with($locked, '-dev');
+
+        return $isBranch ? $this->runningCoreVersion() ?? $locked : $locked;
+    }
+
     /** The Evolution CMS version that is running, when we are inside it. */
-    private function runningCoreVersion(): ?string
+    protected function runningCoreVersion(): ?string
     {
         try {
             if (function_exists('evo')) {
