@@ -150,6 +150,22 @@ class PageSearchTest extends TestCase
         $this->assertSame(0, $other->asked);
     }
 
+    public function testAnIndexWithoutThesePagesDoesNotBotherTheEmbedder(): void
+    {
+        $embedder = self::embedder([0.0, 1.0]);
+        $this->write([['id' => 'core::1', 'text' => 'cache', 'embedding' => [0.0, 1.0], 'meta' => ['layer' => 'core', 'source' => 'evolution-cms']]], $embedder);
+
+        $this->assertNull((new PageSearch($this->index, $embedder))->rank('cache', ['c' => self::page('a/b', 'cache.md')], 8));
+        $this->assertSame(0, $embedder->asked);
+    }
+
+    public function testADamagedIndexIsNoAnswer(): void
+    {
+        file_put_contents($this->index, 'not an index');
+
+        $this->assertNull((new PageSearch($this->index))->rank('cache', ['c' => self::page('a/b', 'cache.md')], 8));
+    }
+
     public function testAFolderOfYourOwnIsFoundByItsFiles(): void
     {
         touch($this->dir . '/guide.md');

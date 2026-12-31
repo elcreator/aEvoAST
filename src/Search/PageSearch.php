@@ -48,15 +48,31 @@ final class PageSearch
             }
         }
 
-        $vector = $this->embed($query);
-        if ($vector === null && Tokenizer::tokens($query) === []) {
-            return null;
+        try {
+            return $this->rankKnown($query, $known, $limit);
+        } catch (\RuntimeException) {
+            return null; // the index is damaged, or being written: `ast:search` says which
         }
+    }
 
+    /**
+     * @param  array<string, string>  $known  page ids by source and path
+     * @return string[]|null
+     */
+    private function rankKnown(string $query, array $known, int $limit): ?array
+    {
+        $vector = null;
         $cosine = new VectorSearch();
         $chunks = $scores = $owner = [];
         $isPage = fn(array $c): bool => ($c['meta']['layer'] ?? '') === 'docs' && $this->pageOf($c['meta'], $known) !== null;
         foreach ((new FileWriter())->iterateEmbeddings($this->indexFile, $isPage) as $i => $chunk) {
+            // Not before there is a page to compare with: an index of code alone needs no embedder.
+            if (!$chunks) {
+                $vector = $this->embed($query);
+                if ($vector === null && Tokenizer::tokens($query) === []) {
+                    return null;
+                }
+            }
             if ($vector !== null && !empty($chunk['embedding'])) {
                 $scores[$i] = $cosine->cosineSimilarity($vector, $chunk['embedding']);
             }
