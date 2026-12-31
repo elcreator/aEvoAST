@@ -20,7 +20,9 @@ return [
     'auto_extras'   => true,                  // find installed extras
     'extra_vendors' => ['evolution-cms-extras', 'seiger'],
     'local_paths'   => ['assets/snippets', 'assets/plugins', 'assets/modules', 'core/custom'],
-    'docs_paths'    => [],                    // see "Add the documentation"
+    'auto_docs'     => true,                  // docs of dDocs and of installed packages
+    'docs_langs'    => ['en'],                // their languages: en, uk, ru, pl, de, fr
+    'docs_paths'    => [],                    // your own folders, see "The documentation"
     'chunk_by'      => 'method',              // 'method', 'class' or 'file'
 ];
 ```
@@ -38,4 +40,5 @@ AST_OPENAI_MODEL=text-embedding-3-small
 
 - Vectors from different models can't be compared. Each embeddings file records its model; `ast:parse` rebuilds a cache made by another model, `ast:merge` refuses to mix models, `ast:search` refuses to query an index with a different one.
 - A remote endpoint never receives the `local` layer unless `AST_ALLOW_REMOTE_LOCAL=true`.
+- Documentation of packages installed from a path repository counts as your own too and stays local the same way. Documentation of any other package is sent.
 - `vendor/` and `node_modules/` folders inside a source are skipped.

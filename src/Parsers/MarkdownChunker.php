@@ -99,7 +99,7 @@ class MarkdownChunker
                         'file'       => $relativePath,
                         'source'     => $source,
                         'layer'      => 'docs',
-                        'lang'       => LanguageGuess::of($piece),
+                        'lang'       => LanguageGuess::in($piece, $lang),
                         'lang_folder' => $lang,
                         'line_start' => $line,
                     ],

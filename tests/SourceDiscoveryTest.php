@@ -101,4 +101,57 @@ class SourceDiscoveryTest extends TestCase
         $this->assertSame('ru', $byName['elsewhere']['lang']);
         $this->assertArrayNotHasKey('gone', $byName);
     }
+
+    /** @param array<string, array> $packages name => extra composer fields */
+    private function install(array $packages): void
+    {
+        $this->dirs('core/src', 'core/vendor/composer');
+        file_put_contents($this->root . '/core/src/Core.php', '<?php class Core {}');
+        $list = [];
+        foreach ($packages as $name => $fields) {
+            $list[] = $fields + ['name' => $name, 'version' => 'v1.2.0', 'install-path' => "../{$name}"];
+        }
+        file_put_contents($this->root . '/core/vendor/composer/installed.json', json_encode(['packages' => $list]));
+    }
+
+    private function docs(array $config = []): array
+    {
+        $found = (new SourceDiscovery($config + ['auto_extras' => false, 'local_paths' => []]))->discover($this->root . '/core');
+
+        return array_column(array_filter($found, fn($s) => $s['layer'] === 'docs'), null, 'name');
+    }
+
+    public function testInstalledPackagesBringTheirDocumentation(): void
+    {
+        $this->install([
+            'dmi3yy/ddocs' => [], 'seiger/sgallery' => [], 'seiger/stask' => [], 'guzzlehttp/psr7' => ['type' => 'library'],
+            'acme/shop' => ['type' => 'evolutioncms-module', 'dist' => ['type' => 'path']], 'seiger/nodocs' => [],
+        ]);
+        $v = 'core/vendor/';
+        $this->dirs("{$v}dmi3yy/ddocs/docs/en", "{$v}dmi3yy/ddocs/docs/uk", "{$v}seiger/sgallery/docs/pages", "{$v}seiger/sgallery/docs/audit",
+            "{$v}seiger/stask/docs/en", "{$v}guzzlehttp/psr7/docs", "{$v}acme/shop/docs", "{$v}seiger/nodocs");
+
+        $docs = $this->docs();
+
+        $this->assertSame(['docs/dmi3yy/ddocs', 'docs/seiger/sgallery', 'docs/seiger/stask', 'docs/acme/shop'], array_keys($docs));
+        $this->assertSame(realpath($this->root . "/{$v}dmi3yy/ddocs/docs/en"), $docs['docs/dmi3yy/ddocs']['path']);
+        $this->assertSame(realpath($this->root . "/{$v}seiger/sgallery/docs/pages"), $docs['docs/seiger/sgallery']['path']);
+        $this->assertSame('v1.2.0', $docs['docs/dmi3yy/ddocs']['version']);
+        $this->assertFalse($docs['docs/dmi3yy/ddocs']['own']);
+        $this->assertTrue($docs['docs/acme/shop']['own'], 'a path repository is the site\'s own: not for a remote embedder');
+        $this->assertSame([], $this->docs(['auto_docs' => false]));
+    }
+
+    public function testDocumentationLanguagesFallBackToEnglish(): void
+    {
+        $this->install(['dmi3yy/ddocs' => [], 'seiger/stask' => [], 'seiger/polish' => []]);
+        $v = 'core/vendor/';
+        $this->dirs("{$v}dmi3yy/ddocs/docs/en", "{$v}dmi3yy/ddocs/docs/ua", "{$v}seiger/stask/docs/en", "{$v}seiger/polish/docs/pl");
+
+        $docs = $this->docs(['docs_langs' => ['uk']]);
+
+        $this->assertSame(['docs/dmi3yy/ddocs-uk', 'docs/seiger/stask'], array_keys($docs));
+        $this->assertSame('uk', $docs['docs/dmi3yy/ddocs-uk']['lang']);
+        $this->assertSame('en', $docs['docs/seiger/stask']['lang']);
+    }
 }

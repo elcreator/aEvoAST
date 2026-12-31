@@ -42,4 +42,14 @@ class LanguageGuessTest extends TestCase
         $this->assertSame(['ru', 'en'], array_column(array_column($chunks, 'meta'), 'lang'));
         $this->assertSame('en', $chunks[0]['meta']['lang_folder']);
     }
+
+    public function testTheFolderTellsLatinLanguagesApartButNotCyrillicOnes(): void
+    {
+        $german = 'Der Dokumentbaum zeigt alle Seiten der Website in ihrer Ordnung.';
+        $russian = 'Очистить кеш сайта можно из меню менеджера или из командной строки.';
+
+        $this->assertSame('de', LanguageGuess::in($german, 'de'));
+        $this->assertSame('ru', LanguageGuess::in($russian, 'en'));
+        $this->assertSame('en', LanguageGuess::in('Clear the site cache from the manager menu.', 'ru'));
+    }
 }

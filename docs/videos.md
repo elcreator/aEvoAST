@@ -61,7 +61,7 @@ Without Ollama, the default hybrid mode falls back to keyword search, while `--m
 
 ## The documentation layer
 
-See [Add the documentation](searching.md#add-the-documentation).
+See [The documentation](searching.md#the-documentation).
 
 ### Add the documentation layer
 `ast:parse --path=… --layer=docs --name=evo-docs --lang=en` adds 2,084 sections of the Evolution CMS docs, and results then come as separate Code and Documentation lists.

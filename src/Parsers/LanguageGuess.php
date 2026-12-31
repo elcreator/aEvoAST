@@ -12,6 +12,14 @@ final class LanguageGuess
     /** Letters only the Ukrainian alphabet has (Russian never uses them). */
     private const UK_ONLY = '/[іїєґІЇЄҐ]/u';
 
+    /** The script cannot tell German from English: for a Latin language the folder decides. */
+    public static function in(string $markdown, string $folder): string
+    {
+        $guess = self::of($markdown);
+
+        return $guess === 'en' && !in_array($folder, ['ru', 'uk', 'ua'], true) ? $folder : $guess;
+    }
+
     /** @return string 'en' | 'ru' | 'uk' */
     public static function of(string $markdown): string
     {

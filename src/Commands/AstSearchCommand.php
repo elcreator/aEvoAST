@@ -5,6 +5,7 @@ namespace Elcreator\aEvoAST\Commands;
 use Illuminate\Console\Command;
 use Elcreator\aEvoAST\Embeddings\Embedder;
 use Elcreator\aEvoAST\Search\HybridSearch;
+use Elcreator\aEvoAST\Search\ResultGroups;
 use Elcreator\aEvoAST\Storage\FileWriter;
 use Elcreator\aEvoAST\Storage\IndexMeta;
 use Elcreator\aEvoAST\Storage\VectorSearch;
@@ -18,7 +19,7 @@ class AstSearchCommand extends Command
         {--format= : Index format to read: bin (default), json or csv}
         {--source= : Filter by source name}
         {--layer= : Filter by layer: core, extra, local, docs}
-        {--lang= : Only documentation written in this language: en, ru or uk (code is always searched)}
+        {--lang= : Only documentation written in this language, such as en, ru or uk (code is always searched)}
         {--include-overridden : Include overridden symbols in results}
         {--input= : Custom path to embeddings file}';
 
@@ -119,40 +120,37 @@ class AstSearchCommand extends Command
             $chunks = array_filter($chunks, fn($c) => ($c['meta']['layer'] ?? '') !== 'docs' || ($c['meta']['lang'] ?? 'en') === $wanted);
         }
 
-        // Code and documentation answer different questions and compete badly in one list
-        // (a page of prose would push the method that does the work off the page): two lists.
-        $isDoc = fn(array $c) => ($c['meta']['layer'] ?? '') === 'docs';
-        $groups = ['' => $chunks];
-        if (empty($filterMeta['layer'])) {
-            $docs = array_filter($chunks, $isDoc);   // keys kept: they index $scores
-            $code = array_filter($chunks, fn($c) => !$isDoc($c));
-            if ($docs && $code) {
-                $groups = ['Code' => $code, 'Documentation' => $docs];
-            }
+        // Before the lists are made: how many old pages to show depends on what else is searched.
+        foreach ($filterMeta as $key => $value) {
+            $chunks = array_filter($chunks, fn($c) => ($c['meta'][$key] ?? null) === $value);
         }
 
+        // Code and documentation answer different questions and compete badly in one list (a page of
+        // prose would push the method that does the work off the page). Keys kept: they index $scores.
+        $groups = ResultGroups::split($chunks);
+
         $search = new HybridSearch();
-        $shown = 0;
+        $answered = [];
         foreach ($groups as $title => $group) {
+            $top = ResultGroups::top($title, $topK, $answered);
             $results = $search->search(
                 $query,
                 $queryVector,
                 $group,
-                $topK,
+                $top,
                 activeOnly: !$this->option('include-overridden'),
-                filterMeta: $filterMeta,
                 mode: $mode,
                 vectorWeight: (float) config('aevoast.search.vector_weight', 1.0),
                 lexicalWeight: (float) config('aevoast.search.lexical_weight', 0.3),
                 vectorScores: $queryVector !== null ? $scores : null,
             );
             if ($results) {
-                $shown += count($results);
-                $this->printResults($results, $query, $topK, $title);
+                $answered[] = $title;
+                $this->printResults($results, $query, $top, $title);
             }
         }
 
-        if ($shown === 0) {
+        if (!$answered) {
             $this->warn('No results found.');
         }
 
@@ -162,7 +160,7 @@ class AstSearchCommand extends Command
     private function printResults(array $results, string $query, int $topK, string $title): void
     {
         $this->newLine();
-        $this->info(($title !== '' ? "{$title}: " : '') . "top {$topK} results for: \"{$query}\"");
+        $this->info("{$title}: top {$topK} results for: \"{$query}\"");
         $this->newLine();
 
         foreach ($results as $i => $r) {
