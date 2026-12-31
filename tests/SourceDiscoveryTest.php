@@ -130,7 +130,7 @@ class SourceDiscoveryTest extends TestCase
         file_put_contents($this->root . '/core/src/Core.php', '<?php class Core {}');
         $list = [];
         foreach ($packages as $name => $fields) {
-            $list[] = $fields + ['name' => $name, 'version' => 'v1.2.0', 'install-path' => "../{$name}"];
+            $list[] = $fields + ['notification-url' => 'https://packagist.org/downloads/', 'name' => $name, 'version' => 'v1.2.0', 'install-path' => "../{$name}"];
         }
         file_put_contents($this->root . '/core/vendor/composer/installed.json', json_encode(['packages' => $list]));
     }
@@ -161,6 +161,30 @@ class SourceDiscoveryTest extends TestCase
         $this->assertFalse($docs['docs/dmi3yy/ddocs']['own']);
         $this->assertTrue($docs['docs/acme/shop']['own'], 'a path repository is the site\'s own: not for a remote embedder');
         $this->assertSame([], $this->docs(['auto_docs' => false]));
+    }
+
+    public function testTheCodeOfEveryPackageForEvolutionIsAnExtra(): void
+    {
+        $this->install([
+            'elcreator/amount' => ['type' => 'evolutioncms-plugin'],
+            'acme/shop' => ['type' => 'library', 'require' => ['evolution-cms/evolution' => '^3.5']],
+            'acme/private' => ['type' => 'evolutioncms-module', 'notification-url' => null],
+            'elcreator/hybridauth' => ['type' => 'library'], 'guzzlehttp/psr7' => [], 'evolution-cms/evolution' => [],
+            'acme/custom' => ['type' => 'evolutioncms-plugin', 'install-path' => '../../custom/packages/custom'],
+            'acme/exact' => ['type' => 'evolutioncms-plugin'], 'seiger/slang' => [], 'acme/gone' => ['type' => 'evolutioncms-plugin'],
+        ]);
+        $this->dirs(...array_map(fn($p) => "core/vendor/{$p}", ['elcreator/amount', 'acme/shop', 'acme/private', 'elcreator/hybridauth',
+            'guzzlehttp/psr7', 'evolution-cms/evolution', 'acme/exact', 'seiger/slang', 'seiger/unlisted']));
+        $this->dirs('core/custom/packages/custom');
+
+        $config = ['auto_docs' => false, 'local_paths' => ['core/custom', 'core/vendor/acme/exact'], 'extra_vendors' => ['seiger']];
+        $found = (new SourceDiscovery($config))->discover($this->root . '/core');
+        $extras = array_column(array_filter($found, fn($s) => $s['layer'] === 'extra'), null, 'name');
+
+        $this->assertSame(['elcreator/amount', 'acme/shop', 'acme/private', 'seiger/slang', 'seiger/unlisted'], array_keys($extras));
+        $this->assertSame('v1.2.0', $extras['elcreator/amount']['version']);
+        $this->assertFalse($extras['elcreator/amount']['own']);
+        $this->assertTrue($extras['acme/private']['own']);
     }
 
     public function testDocumentationLanguagesFallBackToEnglish(): void

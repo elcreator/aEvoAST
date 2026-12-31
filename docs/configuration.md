@@ -17,8 +17,8 @@ return [
     'search'        => ['vector_weight' => 1.0, 'lexical_weight' => 0.3],   // how hybrid search weighs the two
     'output'        => ['path' => '.ast', 'format' => 'bin'],       // 'bin' (default), 'json' or 'csv'
     'pull'          => ['repo' => 'elcreator/aEvoAST', 'docs_langs' => ['en']],   // ast:pull
-    'auto_extras'   => true,                  // find installed extras
-    'extra_vendors' => ['evolution-cms-extras', 'seiger'],
+    'auto_extras'   => true,                  // find installed packages made for Evolution CMS
+    'extra_vendors' => ['evolution-cms-extras', 'seiger'],   // plus everything of these vendors
     'local_paths'   => ['assets/snippets', 'assets/plugins', 'assets/modules', 'core/custom'],
     'auto_docs'     => true,                  // docs of dDocs and of installed packages
     'docs_langs'    => ['en'],                // their languages: en, uk, ru, pl, de, fr
@@ -40,5 +40,5 @@ AST_OPENAI_MODEL=text-embedding-3-small
 
 - Vectors from different models can't be compared. Each embeddings file records its model; `ast:parse` rebuilds a cache made by another model, `ast:merge` refuses to mix models, `ast:search` refuses to query an index with a different one.
 - A remote endpoint never receives the `local` layer unless `AST_ALLOW_REMOTE_LOCAL=true`.
-- Documentation of packages installed from a path repository counts as your own too and stays local the same way. Documentation of any other package is sent.
-- `vendor/` and `node_modules/` folders inside a source are skipped.
+- Code and documentation of packages that are not from Packagist (a path or private repository) count as your own too and stay local the same way. Those of any other package are sent.
+- `vendor/` and `node_modules/` folders inside a source are skipped, and so is the `tests/` folder of an extra.

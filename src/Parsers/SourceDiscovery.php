@@ -60,6 +60,19 @@ class SourceDiscovery
 
         // Layer 1: Auto-discovered extras
         if ($this->cfg('auto_extras', true)) {
+            $localRoots = array_filter(array_map(fn($rel) => realpath($siteRoot . '/' . ltrim($rel, '/')), $this->cfg('local_paths', [])));
+            $seen = [];
+            foreach (InstalledPackages::forEvolution($this->vendorPath($basePath)) as $package) {
+                $seen[$package['name']] = true;
+                foreach ($localRoots as $root) {
+                    if (str_starts_with($package['path'] . DIRECTORY_SEPARATOR, $root . DIRECTORY_SEPARATOR)) {
+                        continue 2; // core/custom/packages/x: read with the layer 'local'
+                    }
+                }
+                $sources[] = ['layer' => 'extra'] + $package;
+            }
+
+            // Whatever else these vendors have in vendor/.
             $vendors = $this->cfg('extra_vendors', []);
             foreach ($vendors as $vendor) {
                 $vendorPath = $this->vendorPath($basePath) . '/' . $vendor;
@@ -69,6 +82,8 @@ class SourceDiscovery
                     if ($item->isDot() || !$item->isDir()) continue;
 
                     $packageName = $vendor . '/' . $item->getFilename();
+                    if (isset($seen[$packageName])) continue;
+
                     $sources[] = [
                         'path'    => $item->getRealPath(),
                         'layer'   => 'extra',
