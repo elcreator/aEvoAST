@@ -100,6 +100,18 @@ class PageSearchTest extends TestCase
         $this->assertSame(['own', 'uk-cache', 'uk-mail'], $found);
     }
 
+    public function testALongPageDoesNotCrowdOutTheOthers(): void
+    {
+        $chunks = [];
+        for ($n = 1; $n <= 150; $n++) {
+            $chunks[] = self::doc('docs/a/b', 'long.md', 'cache', n: $n);
+        }
+        $chunks[] = self::doc('docs/a/b', 'short.md', 'one word about the cache among several others');
+        $this->write($chunks);
+
+        $this->assertSame(['l', 's'], (new PageSearch($this->index))->rank('cache', ['l' => self::page('a/b', 'long.md'), 's' => self::page('a/b', 'short.md')], 8));
+    }
+
     public function testVectorsAnswerAQuestionWithoutEnglishWords(): void
     {
         $embedder = self::embedder([0.0, 1.0]);

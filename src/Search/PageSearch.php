@@ -69,7 +69,8 @@ final class PageSearch
         }
 
         $found = [];
-        $results = (new HybridSearch())->search(
+        // All of them: a long page may hold the first hundred sections, and pages are what is counted.
+        $results = (new HybridSearch(depth: count($chunks)))->search(
             $query,
             $vector,
             $chunks,
